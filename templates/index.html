@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .currency-row {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        
+        .currency-row > div {
+            flex: 1;
+        }
+        
+        .swap-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            transition: background 0.3s;
+        }
+        
+        .swap-btn:hover {
+            background: #5a6fd8;
+        }
+        
+        .convert-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s;
+            margin-top: 10px;
+        }
+        
+        .convert-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .convert-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .amount-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .currency {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .details {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .details div {
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .error {
+            background: #fee;
+            border: 1px solid #f99;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            color: #d33;
+            display: none;
+        }
+        
+        .error.show {
+            display: block;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .footer a {
+            color: white;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+            
+            .currency-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .swap-btn {
+                align-self: center;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>💱 Currency Converter</h1>
+                <p>Real-time exchange rates</p>
+            </div>
+            
+            <form id="converterForm">
+                <div class="form-group">
+                    <label for="amount">Amount</label>
+                    <input 
+                        type="number" 
+                        id="amount" 
+                        placeholder="Enter amount" 
+                        value="100"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+                
+                <div class="currency-row">
+                    <div class="form-group">
+                        <label for="fromCurrency">From</label>
+                        <select id="fromCurrency" required>
+                            <option value="USD">USD - US Dollar</option>
+                            <option value="EUR">EUR - Euro</option>
+                            <option value="GBP">GBP - British Pound</option>
+                            <option value="JPY">JPY - Japanese Yen</option>
+                            <option value="CAD">CAD - Canadian Dollar</option>
+                            <option value="AUD">AUD - Australian Dollar</option>
+                        </select>
+                    </div>
+                    
+                    <button type="button" id="swapBtn" class="swap-btn" title="Swap currencies">
+                        ⇄
+                    </button>
+                    
+                    <div class="form-group">
+                        <label for="toCurrency">To</label>
+                        <select id="toCurrency" required>
+                            <option value="EUR">EUR - Euro</option>
+                            <option value="USD">USD - US Dollar</option>
+                            <option value="GBP">GBP - British Pound</option>
+                            <option value="JPY">JPY - Japanese Yen</option>
+                            <option value="CAD">CAD - Canadian Dollar</option>
+                            <option value="AUD">AUD - Australian Dollar</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="submit" class="convert-btn" id="convertBtn">
+                    Convert Currency
+                </button>
+            </form>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Converting...</p>
+            </div>
+            
+            <div class="result" id="result">
+                <h3>💎 Conversion Result</h3>
+                <div class="amount-display">
+                    <div>
+                        <div class="amount" id="fromAmount">100</div>
+                        <div class="currency" id="fromCurrencyText">USD</div>
+                    </div>
+                    <div style="font-size: 24px;">→</div>
+                    <div>
+                        <div class="amount" id="toAmount">0</div>
+                        <div class="currency" id="toCurrencyText">EUR</div>
+                    </div>
+                </div>
+                <div class="details">
+                    <div>
+                        <span>Exchange Rate:</span>
+                        <span id="rate">1.0000</span>
+                    </div>
+                    <div>
+                        <span>Last Updated:</span>
+                        <span id="updated">-</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="error" id="error">
+                <p id="errorMessage">An error occurred</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Powered by ExchangeRate-API | <a href="/health" target="_blank">API Status</a></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('converterForm');
+            const amountInput = document.getElementById('amount');
+            const fromSelect = document.getElementById('fromCurrency');
+            const toSelect = document.getElementById('toCurrency');
+            const swapBtn = document.getElementById('swapBtn');
+            const convertBtn = document.getElementById('convertBtn');
+            const resultDiv = document.getElementById('result');
+            const errorDiv = document.getElementById('error');
+            const loadingDiv = document.getElementById('loading');
+            
+            // Populate currency dropdowns
+            async function loadCurrencies() {
+                try {
+                    const response = await fetch('/currencies');
+                    const data = await response.json();
+                    
+                    // Clear existing options
+                    fromSelect.innerHTML = '';
+                    toSelect.innerHTML = '';
+                    
+                    // Add options
+                    data.currencies.forEach(currency => {
+                        const option1 = document.createElement('option');
+                        option1.value = currency;
+                        option1.textContent = `${currency} - ${getCurrencyName(currency)}`;
+                        fromSelect.appendChild(option1);
+                        
+                        const option2 = document.createElement('option');
+                        option2.value = currency;
+                        option2.textContent = `${currency} - ${getCurrencyName(currency)}`;
+                        toSelect.appendChild(option2);
+                    });
+                    
+                    // Set default values
+                    fromSelect.value = 'USD';
+                    toSelect.value = 'EUR';
+                    
+                } catch (error) {
+                    console.log('Using default currencies');
+                }
+            }
+            
+            function getCurrencyName(code) {
+                const names = {
+                    'USD': 'US Dollar',
+                    'EUR': 'Euro',
+                    'GBP': 'British Pound',
+                    'JPY': 'Japanese Yen',
+                    'CAD': 'Canadian Dollar',
+                    'AUD': 'Australian Dollar',
+                    'CHF': 'Swiss Franc',
+                    'CNY': 'Chinese Yuan',
+                    'INR': 'Indian Rupee'
+                };
+                return names[code] || code;
+            }
+            
+            // Swap currencies
+            swapBtn.addEventListener('click', function() {
+                const fromValue = fromSelect.value;
+                const toValue = toSelect.value;
+                fromSelect.value = toValue;
+                toSelect.value = fromValue;
+                
+                // Trigger conversion if amount is filled
+                if (amountInput.value) {
+                    convertCurrency();
+                }
+            });
+            
+            // Form submission
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                convertCurrency();
+            });
+            
+            // Convert currency function
+            async function convertCurrency() {
+                // Validation
+                if (!amountInput.value || parseFloat(amountInput.value) <= 0) {
+                    showError('Please enter a valid amount');
+                    return;
+                }
+                
+                if (fromSelect.value === toSelect.value) {
+                    showError('Please select different currencies');
+                    return;
+                }
+                
+                // Show loading, hide previous results
+                loadingDiv.classList.add('show');
+                resultDiv.classList.remove('show');
+                errorDiv.classList.remove('show');
+                convertBtn.disabled = true;
+                
+                try {
+                    const response = await fetch('/convert', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            from_currency: fromSelect.value,
+                            to_currency: toSelect.value,
+                            amount: parseFloat(amountInput.value)
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.detail || 'Conversion failed');
+                    }
+                    
+                    const data = await response.json();
+                    
+                    // Update UI
+                    document.getElementById('fromAmount').textContent = 
+                        formatNumber(data.original_amount);
+                    document.getElementById('fromCurrencyText').textContent = data.from_currency;
+                    
+                    document.getElementById('toAmount').textContent = 
+                        formatNumber(data.converted_amount);
+                    document.getElementById('toCurrencyText').textContent = data.to_currency;
+                    
+                    document.getElementById('rate').textContent = 
+                        `1 ${data.from_currency} = ${data.rate} ${data.to_currency}`;
+                    
+                    document.getElementById('updated').textContent = 
+                        formatDate(data.last_updated);
+                    
+                    // Show result
+                    loadingDiv.classList.remove('show');
+                    resultDiv.classList.add('show');
+                    
+                } catch (error) {
+                    showError(error.message);
+                    loadingDiv.classList.remove('show');
+                } finally {
+                    convertBtn.disabled = false;
+                }
+            }
+            
+            // Helper functions
+            function formatNumber(num) {
+                return new Intl.NumberFormat('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(num);
+            }
+            
+            function formatDate(dateString) {
+                if (!dateString || dateString === 'Unknown') return 'Unknown';
+                const date = new Date(dateString);
+                return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+            }
+            
+            function showError(message) {
+                document.getElementById('errorMessage').textContent = message;
+                errorDiv.classList.add('show');
+                resultDiv.classList.remove('show');
+            }
+            
+            // Initialize
+            loadCurrencies();
+            
+            // Auto-convert on page load
+            setTimeout(() => {
+                if (amountInput.value) {
+                    convertCurrency();
+                }
+            }, 100);
+            
+            // Auto-convert when inputs change
+            [amountInput, fromSelect, toSelect].forEach(input => {
+                input.addEventListener('change', function() {
+                    if (amountInput.value) {
+                        convertCurrency();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
